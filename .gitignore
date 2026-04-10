@@ -1,0 +1,64 @@
+# ===========================
+# .gitignore cho AI-SOC-Integration
+# ===========================
+
+# --- VMware Virtual Machine Files ---
+# Các file VM rất lớn (hàng chục GB), KHÔNG BAO GIỜ đưa lên GitHub
+*.vmdk
+*.vmem
+*.vmsn
+*.vmss
+*.nvram
+*.scoreboard
+*.lck
+*.flp
+*.iso
+vmware*.log
+mksSandbox*.log
+
+# --- Dữ liệu lớn ---
+# GitHub giới hạn 100MB/file, nên loại trừ file data lớn
+data_lab.csv
+*.deb
+live_traffic.csv
+
+# --- File log lớn ---
+clean_log_doan.md
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# --- Jupyter Notebook ---
+.ipynb_checkpoints/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Docker ---
+docker-compose.override.yml
+
+# --- Cowork/Claude ---
+CLAUDE.md
+.claude/
+
+# --- Thư mục tạm ---
+github-setup/

@@ -1,0 +1,188 @@
+# TÀI LIỆU ĐẶC TẢ KIẾN TRÚC VÀ VẬN HÀNH HỆ THỐNG
+**DỰ ÁN: TRUNG TÂM GIÁM SÁT AN TOÀN THÔNG TIN TÍCH HỢP AI (REAL-TIME AI SOC)**
+*Phiên bản: V3.0 (Enterprise-Grade: Tối ưu Data Pipeline, Triệt tiêu Mapping Conflict & Chuẩn hóa SOP)*
+
+---
+
+## 1. CÔNG NGHỆ VÀ THƯ VIỆN SỬ DỤNG (TECH STACK)
+Hệ thống là sự kết hợp hoàn hảo giữa Kỹ thuật Mạng (Networking), Kỹ sư Dữ liệu (Data Engineering) và Trí tuệ Nhân tạo (Deep Learning).
+
+### 1.1. Hạ tầng Ảo hóa & Mạng (Infrastructure)
+* **Hypervisor:** VMware Workstation Pro (Yêu cầu cấp quyền *Administrator* để can thiệp tầng vật lý - Promiscuous Mode).
+* **Firewall/Router:** pfSense (Đảm nhiệm NAT và Port Mirroring/SPAN).
+* **Hệ điều hành:** Ubuntu Server, Ubuntu Desktop, Kali Linux.
+
+### 1.2. Công cụ Giả lập Tấn công & Thu thập (Attack & Sniffing)
+* **Tạo lưu lượng bình thường (Benign):** `curl`, `wget` (Lặp vòng lặp vô hạn).
+* **Tạo lưu lượng tấn công (DDoS):** `hping3` (SYN/UDP Flood), `nmap`.
+* **Bắt gói tin:** `tcpdump`, `CICFlowMeter` (Bản Python - Sniffer).
+
+### 1.3. Đường ống Dữ liệu (Data Pipeline & Warehouse)
+* **Môi trường:** Docker & Docker Compose.
+* **ELK Stack (Phiên bản 7.17.14 chuẩn Doanh nghiệp):**
+    * **Filebeat:** Tác nhân thu thập file log thời gian thực (Log Shipper).
+    * **Logstash:** Bộ tiền xử lý (Parser & Transformer). **[BẢN VÁ V3.0]: Đã tích hợp module `prune` (Whitelist) để loại bỏ hoàn toàn dữ liệu nhiễu/rác.**
+    * **Elasticsearch:** Cơ sở dữ liệu NoSQL lưu trữ Big Data dạng Index.
+    * **Kibana:** Giao diện trực quan hóa dữ liệu (Data Visualization).
+
+### 1.4. Trí tuệ Nhân tạo (AI & Machine Learning)
+* **Ngôn ngữ:** Python 3.12 (Môi trường ảo `venv`).
+* **Xử lý ma trận dữ liệu:** `pandas`, `numpy`.
+* **Chuẩn hóa dữ liệu:** `scikit-learn` (`MinMaxScaler`), `joblib`.
+* **Mô hình Deep Learning:** `torch` (PyTorch) - Cấu trúc Hybrid (CNN + BiLSTM + Transformer).
+* **Tương tác Cơ sở dữ liệu:** `elasticsearch-py`.
+
+---
+
+## 2. QUY HOẠCH VÙNG AN NINH MẠNG (SECURITY ZONES)
+Hệ thống được chia thành 4 vùng cách ly logic, tuân thủ nghiêm ngặt nguyên tắc "Giám sát ngoài luồng" (Out-of-band Monitoring) để không làm giảm hiệu năng mạng chính.
+
+| Tên Vùng (Zone) | Mạng Ảo (VMnet) | Dải IP | Chức Năng Cốt Lõi | Các Thực Thể |
+| :--- | :--- | :--- | :--- | :--- |
+| **Zone 0 (Gateway)** | Giao điểm | N/A | Kiểm soát, dịch địa chỉ (NAT) và sao chép gói tin. | **pfSense Firewall** (WAN: 192.168.1.254, LAN: 10.0.0.254). |
+| **Zone 1 (Untrusted)** | VMnet2 | 192.168.1.0/24 | Môi trường Internet giả lập. Nơi phát sinh truy cập hợp lệ hoặc tấn công DDoS. | **Kali Linux** (192.168.1.20) <br> **Ubuntu User** (192.168.1.10). |
+| **Zone 2 (DMZ)** | VMnet3 | 10.0.0.0/24 | Mạng nội bộ DMZ. Bị cách ly vật lý ảo với Internet, chỉ nhận traffic qua NAT. | **Web Server** (10.0.0.10) chạy dịch vụ Apache2 (Port 80). |
+| **Zone 3 (SOC / SPAN)** | VMnet4 | 172.16.0.0/24 (Không cấp IP) | Mạng ẩn danh. Chỉ nhận bản sao gói tin từ Zone 0. Không thể tác động ngược lại luồng mạng. | **Ubuntu SOC Station** (Mgmt IP: 192.168.200.148, Card Monitor: ens34). |
+
+---
+
+## 3. THIẾT KẾ KIẾN TRÚC & QUÁ TRÌNH VẬN HÀNH DỮ LIỆU
+Hệ thống hoạt động theo luồng Real-time (Thời gian thực) khép kín. Dưới đây là đặc tả chi tiết vòng đời của một gói tin từ khi sinh ra cho đến khi bị AI phán xét.
+
+### 3.1. Đường đi của lưu lượng mạng (Traffic Routing)
+1. Người dùng (`curl`) hoặc Tin tặc (`hping3`) từ Zone 1 nhắm mục tiêu vào IP Public của Hệ thống: `192.168.1.254:80`.
+2. Gói tin đập vào Tường lửa pfSense. Tính năng **NAT Port Forwarding** dịch IP đích thành `10.0.0.10` và đẩy vào Zone 2 (Web Server).
+3. Đồng thời, tính năng **Port Mirroring** nhân bản gói tin đó và ném sang cổng SPAN (Zone 3) nơi có máy SOC đang túc trực lắng nghe.
+
+### 3.2. Quá trình Lắng nghe, Giám sát và Xử lý Lỗi (Live Pipeline Operation)
+Sự tương tác giữa hệ thống và quản trị viên được thực hiện trực tiếp qua các Terminal giám sát:
+
+**[TỐI ƯU V3.0]: Cải tiến Kịch bản Radar (Mở cổng Nghe lén Thời gian thực)**
+* *Vấn đề cũ:* CICFlowMeter ghi đè file làm mất dấu vết (offset) của Filebeat. Tốc độ ghi vật lý của Elasticsearch tạo ra "Độ trễ hiển thị" (Refresh Interval Lag) khiến luồng dữ liệu cấp cho AI bị chậm nhịp.
+* *Bản vá (Radar Script):* Kịch bản Bash Shell được chạy ngầm tại Terminal máy SOC. Kịch bản này sử dụng file tạm, nối đuôi dữ liệu an toàn và **cưỡng bức Elasticsearch cập nhật**.
+    ```bash
+    #!/bin/bash
+    while true; do
+        # 1. Bắt gói tin âm thầm trong 10s, xuất ra file temp.csv
+        sudo timeout -s SIGINT 10s /home/soc/soc_env/bin/cicflowmeter -i ens34 -c ~/elk_lab/temp.csv >/dev/null 2>&1
+        
+        # 2. Xử lý an toàn: Chỉ nối dữ liệu khi file temp có chứa luồng mạng thực
+        if [ -f ~/elk_lab/temp.csv ] && [ $(wc -l < ~/elk_lab/temp.csv) -gt 1 ]; then
+            tail -n +2 ~/elk_lab/temp.csv >> ~/elk_lab/live_traffic.csv
+            
+            # 3. [VŨ KHÍ BÍ MẬT]: Ép Elasticsearch làm mới (Refresh) ngay lập tức
+            curl -s -X POST "localhost:9200/raw-network-logs/_refresh" > /dev/null
+        fi
+        rm -f ~/elk_lab/temp.csv
+        sleep 2
+    done
+    ```
+1. **Theo dõi và Vận chuyển:** Tác nhân `Filebeat` chạy ngầm (Daemon) liên tục quét file CSV. Khi có dòng luồng mạng mới được nối đuôi, Filebeat bốc dỡ và ném qua cổng TCP `5044` cho Docker Logstash.
+2. **Giám sát Màng lọc (Logstash Logs):** Quản trị viên theo dõi bằng lệnh `sudo docker logs -f soc_logstash`. Tại đây, mọi sự kiện từ tiếp nhận đến đẩy vào kho đều được ghi nhận.
+
+### 3.3. Đặc tả Hành trình Biến đổi Dữ liệu Đầu vào (AI Data Transformation)
+Mô hình Trí tuệ Nhân tạo Hybrid (CNN-BiLSTM-Transformer) cần đầu vào là ma trận không gian. Các luồng mạng thô đi qua 6 bước "Data Engineering" nghiêm ngặt:
+
+**Bước 1: Trích xuất Đặc trưng (CICFlowMeter)**
+Gói tin thô được gộp theo phiên kết nối (Flow). Áp dụng công thức toán học để xuất ra hơn 80 Features thống kê lưu vào CSV.
+
+**Bước 2: Sàng lọc & Ép kiểu (Logstash) - [BẢN VÁ V3.0: CHỐNG MAPPING CONFLICT & OVERWRITE]**
+*Vấn đề cũ: Kali DDoS tạo ra các giá trị vô cực (`Infinity`, `NaN`) ở các cột rác làm Elasticsearch từ chối toàn bộ gói tin (Mapping Parsing Exception). Tốc độ gói tin quá nhanh làm trùng ID dẫn đến ghi đè dữ liệu (docs.deleted tăng, docs.count đứng im).*
+* **Whitelist Pruning:** Khối `prune` loại bỏ hoàn toàn 66 trường rác. Chỉ cho phép đi qua đúng 14 trường AI cần + 6 trường định danh (IP/Port) + `@timestamp`. Triệt tiêu 100% lỗi `Infinity`.
+* **Type Casting:** Ép cưỡng bức 14 trường AI sang số thực (`Float`).
+* **Anti-Overwrite:** Cấu hình Output `action => "index"`. Elasticsearch tự động sinh UUID, đảm bảo mọi gói tin tấn công đều được lưu lại độc lập.
+
+**Bước 3: Khôi phục Ngữ cảnh Thời gian (Pandas DataFrame)**
+Script Python lấy 16 luồng mới nhất từ Elasticsearch, đảo ngược `df.iloc[::-1]` để phục hồi trình tự thời gian, lấp đầy giá trị lỗi bằng `fillna(0.0)`.
+
+**Bước 4: Cân bằng Phân tán (Log Transform)**
+Áp dụng logarit tự nhiên `np.log1p(np.abs(X))` để nén dải giá trị, chống hiện tượng bùng nổ Gradient khi đi qua mạng Neural.
+
+**Bước 5: Chuẩn hóa Tỉ lệ (Min-Max Scaler)**
+Dữ liệu đi qua bộ kính lúp `scaler_hybrid_v2.pkl` để ánh xạ toàn bộ không gian giá trị về khoảng `[0, 1]`.
+
+**Bước 6: Tái cấu trúc Tensor (PyTorch Inference)**
+Hàm `unsqueeze(0)` nặn ma trận 2D thành Tensor 3D hình dạng `[Batch=1, Seq=16, Features=14]`. Bơm vào mô hình, nếu Threshold > 0.5 ➔ Kích hoạt Cảnh báo Đỏ (DDoS Detected).
+
+---
+
+## 4. QUY TRÌNH VẬN HÀNH CHUẨN (STANDARD OPERATING PROCEDURE - SOP)
+Để tránh hiện tượng tràn RAM, lỗi Offset Filebeat và xung đột Schema, toàn bộ quá trình vận hành phải tuân thủ nghiêm ngặt "Playbook" dưới đây.
+
+### 4.1. Quy trình Khởi động (Startup Playbook)
+Thực hiện tuần tự trên máy SOC Station.
+
+**Giai đoạn 1: Khởi tạo Hạ tầng & Kiểm tra Sức khỏe**
+1. Bật máy ảo theo thứ tự: VMware ➔ pfSense ➔ Web Server ➔ Kali/User ➔ Ubuntu SOC.
+2. Kiểm tra không gian lưu trữ (Nếu Use% > 90%, ES sẽ khóa ổ đĩa): `df -h`
+3. Khởi động CSDL ELK: `cd ~/elk_lab && sudo docker-compose up -d`
+4. Chờ 30s, kiểm tra Node Health (Yêu cầu đạt `yellow/green`): `curl -s -X GET "localhost:9200/_cat/health?v"`
+
+**Giai đoạn 2: Thanh tẩy Đường ống Dữ liệu (Clear Pipeline)**
+1. Xóa Index cũ (Triệt tiêu Mapping Conflict từ phiên trước): `curl -X DELETE "localhost:9200/raw-network-logs"`
+2. Làm rỗng CSV trung gian: `> ~/elk_lab/live_traffic.csv`
+3. Cắt đuôi trí nhớ Filebeat: `sudo systemctl stop filebeat && sudo rm -rf /var/lib/filebeat/registry && sudo systemctl start filebeat`
+
+**Giai đoạn 3: Kích hoạt Giám sát (Real-time Run)**
+1. Mở Terminal 1 (Radar): `bash ~/elk_lab/radar_capture.sh`
+2. Mồi dữ liệu: Sang máy User chạy `curl http://192.168.1.254` trong 5 giây để ES khởi tạo Index.
+3. Mở Terminal 2 (AI Engine): `source ~/soc_env/bin/activate` ➔ `python ~/elk_lab/live_soc_alert.py`
+
+### 4.2. Quy trình Tắt hệ thống (Shutdown Playbook)
+Nguyên tắc: Cắt nguồn dữ liệu ➔ Khóa CSDL ➔ Tắt hệ điều hành.
+1. **Cắt Traffic:** Dừng lệnh ping/hping3 trên máy Kali và User (`Ctrl + C`).
+2. **Dừng SOC:** Bấm `Ctrl + C` tại Terminal AI và Radar Script.
+3. **Đóng Ống dẫn:** `sudo systemctl stop filebeat` ➔ `cd ~/elk_lab && sudo docker-compose down`.
+4. **Tắt Hệ thống:** Tắt pfSense bằng Option 6. Chạy `sudo poweroff` trên các máy Linux còn lại.
+
+### 4.3. Cẩm nang Xử lý Sự cố Kỹ thuật Chuyên sâu (Troubleshooting Playbook)
+
+**Sự cố 1: Lỗi "Index Not Found" (Mã 404 từ AI)**
+* **Triệu chứng:** File Python báo lỗi văng ra ngoài do không tìm thấy `raw-network-logs`.
+* **Nguyên nhân:** AI khởi động nhanh hơn tốc độ sinh lưu lượng mạng. ES chưa nhận được gói tin nào nên chưa tạo Index.
+* **Khắc phục:** Chạy ping từ máy User. Chờ Radar Script báo "Đã đẩy dữ liệu" rồi bật lại file AI.
+
+**Sự cố 2: Hiện tượng "Elasticsearch Nín thở" (Bulk Indexing Lag)**
+* **Triệu chứng:** Khi Kali DDoS, `docs.count` đứng im nhưng `store.size` tăng vọt.
+* **Nguyên nhân:** Tính năng bảo vệ ổ đĩa cứng của Elasticsearch. Khi I/O quá tải, ES tạm ngưng Refresh hiển thị để ưu tiên ghi dữ liệu xuống đĩa.
+* **Khắc phục:** Kịch bản Radar mới đã giải quyết tự động. Nếu cần ép thủ công: `curl -X POST "localhost:9200/raw-network-logs/_refresh"`.
+
+**Sự cố 3: Filebeat "Ngủ quên" (Lệch Offset)**
+* **Triệu chứng:** File `live_traffic.csv` nặng lên nhưng `docs.count` bằng 0.
+* **Nguyên nhân:** Do file CSV bị làm rỗng, Registry của Filebeat lưu sai vị trí đọc (offset), nghĩ rằng chưa có file mới.
+* **Khắc phục:** Chạy đúng Giai đoạn 2 của Startup Playbook (Xóa `/var/lib/filebeat/registry`).
+
+**Sự cố 4: Logstash chối từ dữ liệu (Mapping Parsing Exception)**
+* **Triệu chứng:** `docs.count` không tăng. Lệnh `docker logs soc_logstash` xuất hiện lỗi Type Mismatch hoặc chuỗi `Infinity`.
+* **Nguyên nhân:** Cấu hình ép kiểu trong Logstash xung đột với schema cũ, hoặc bộ lọc `prune` chưa loại bỏ hết trường nhiễu.
+* **Khắc phục:** Bắt buộc chạy lệnh xóa index cũ `curl -X DELETE "localhost:9200/raw-network-logs"`. Khởi động lại Logstash để hệ thống vẽ lại schema mới.
+
+**Sự cố 5: Lỗi Khóa Ổ cứng (Watermark Block)**
+* **Triệu chứng:** Elasticsearch từ chối toàn bộ gói tin, báo lỗi `ClusterBlockException` / `read_only`.
+* **Nguyên nhân:** Phân vùng chứa Docker đầy quá 90%. ES tự động chuyển sang chế độ bảo vệ (Read-Only).
+* **Khắc phục:** 1. Gõ `df -h`, dọn dẹp file rác trên máy SOC để lấy lại không gian.
+  2. Gõ lệnh gỡ khóa API:
+     `curl -X PUT "localhost:9200/_all/_settings" -H 'Content-Type: application/json' -d'{"index.blocks.read_only_allow_delete": null}'`
+
+### 4.4. Giám sát Luồng dữ liệu Trực tiếp (Live Monitoring)
+Trong quá trình vận hành hoặc thực hiện Demo , việc giám sát trực tiếp (Real-time monitoring) đường ống dữ liệu là minh chứng rõ ràng nhất cho độ trễ thấp của hệ thống. Sử dụng các lệnh sau trên các Terminal phụ của máy SOC:
+
+**1. Giám sát đầu nguồn (File CSV sinh ra từ Radar):**
+* *Xem trực tiếp dòng dữ liệu chảy vào (Streaming):*
+    ```bash
+    tail -f ~/elk_lab/live_traffic.csv
+    ```
+    *(Lệnh này ghim vào file, mỗi khi Radar chốt luồng, dữ liệu sẽ cuộn lên màn hình).*
+* *Xem tốc độ tăng trưởng (Line Count):*
+    ```bash
+    watch -n 1 'wc -l ~/elk_lab/live_traffic.csv'
+    ```
+
+**2. Giám sát đích đến (Kho Elasticsearch):**
+* *Theo dõi biến động sổ sách (Cập nhật mỗi 2 giây):*
+    ```bash
+    watch -n 2 'curl -s "localhost:9200/_cat/indices?v" | grep raw-network-logs'
+    ```
+* *Tiêu chí đánh giá hệ thống khỏe mạnh khi vận hành:*
+    * Cột `docs.count` phải nhảy liên tục tương ứng với lưu lượng mạng.
+    * Cột `docs.deleted` phải luôn giữ ở mức **0** (Chứng minh cơ chế chống ghi đè Anti-Overwrite hoạt động 100%).
