@@ -40,3 +40,9 @@ Date: 2026-04-11 16:22:13
   WAN:21   → 10.0.0.10:21   FTP vsftpd
   WAN:21100 → 10.0.0.10:21100 FTP Passive
   WAN:3306 → 10.0.0.10:3306 MySQL 5.7
+
+=== SSH Brute Force Targets ===
+Date: 2026-04-11 16:27:22
+  testuser:password123  (weak - intentional)
+  intern:intern2026     (weak - intentional)
+PasswordAuthentication: yes
