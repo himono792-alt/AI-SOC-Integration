@@ -17,3 +17,11 @@ Deployment Target: Ubuntu Server 10.0.0.10 (Zone 2 DMZ)
 [Status]
   Windows config: READY
   Ubuntu deploy : PENDING
+=== Deploy Status ===
+Date: 2026-04-11 16:07:16
+Docker Stack: UP
+  - soc_dvwa  : port 80  (DVWA)
+  - soc_ftp   : port 21  (vsftpd)
+  - soc_mysql : port 3306 (MySQL 5.7)
+Network: web_server_v4_soc_net
+Volume:  web_server_v4_mysql_data
