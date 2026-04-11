@@ -1,0 +1,19 @@
+﻿=== Web Server Upgrade Baseline ===
+Date: 2026-04-11 15:55:14
+Project: AI-SOC-Integration V4.0
+Deployment Target: Ubuntu Server 10.0.0.10 (Zone 2 DMZ)
+
+[Services to Deploy]
+  Port 80   : DVWA (Damn Vulnerable Web App)
+  Port 21   : vsftpd FTP Server
+  Port 3306 : MySQL 5.7
+  Port 22   : SSH (native on Ubuntu)
+
+[Files]
+  docker-compose.yml  : 3 containers config
+  init-db.sql         : company_db mock data
+  index.html          : ABC Corporation landing page
+
+[Status]
+  Windows config: READY
+  Ubuntu deploy : PENDING

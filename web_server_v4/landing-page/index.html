@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ABC Corporation — Internal Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0d1117;
+      color: #c9d1d9;
+      min-height: 100vh;
+    }
+
+    /* ── Status Bar ── */
+    .status-bar {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 6px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #8b949e;
+    }
+    .status-bar .soc-badge {
+      background: #1a472a;
+      color: #3fb950;
+      border: 1px solid #3fb950;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+    }
+    .status-indicator { color: #3fb950; margin-right: 5px; }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #161b22 0%, #1c2733 100%);
+      border-bottom: 1px solid #30363d;
+      padding: 28px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo-area h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #f0f6fc;
+      letter-spacing: -0.5px;
+    }
+    .logo-area p {
+      color: #8b949e;
+      font-size: 13px;
+      margin-top: 3px;
+    }
+    .header-meta {
+      text-align: right;
+      font-size: 12px;
+      color: #8b949e;
+      line-height: 1.8;
+    }
+    .header-meta span { color: #58a6ff; }
+
+    /* ── Welcome Banner ── */
+    .banner {
+      background: linear-gradient(90deg, #0d419d22, #388bfd11);
+      border: 1px solid #1f6feb;
+      border-radius: 8px;
+      margin: 28px 40px 0;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .banner-icon { font-size: 24px; }
+    .banner-text h3 { color: #58a6ff; font-size: 15px; margin-bottom: 4px; }
+    .banner-text p  { color: #8b949e; font-size: 13px; }
+
+    /* ── Service Grid ── */
+    .services-section {
+      padding: 32px 40px;
+    }
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #8b949e;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #21262d;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 22px;
+      text-decoration: none;
+      transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+      display: block;
+      cursor: pointer;
+    }
+    .card:hover {
+      border-color: #388bfd;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(56,139,253,0.12);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .icon-blue   { background: #0d419d33; }
+    .icon-orange { background: #9e6a0322; }
+    .icon-red    { background: #da363333; }
+    .icon-green  { background: #1a472a33; }
+    .icon-purple { background: #6e40c922; }
+    .icon-yellow { background: #9e770022; }
+
+    .card-title { font-size: 15px; font-weight: 600; color: #f0f6fc; }
+    .card-sub   { font-size: 11px; color: #8b949e; margin-top: 1px; }
+    .card-desc  { font-size: 13px; color: #8b949e; line-height: 1.5; margin-bottom: 14px; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tag {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tag-blue   { background: #0d419d44; color: #58a6ff; border: 1px solid #1f6feb44; }
+    .tag-red    { background: #da363322; color: #f85149; border: 1px solid #da363344; }
+    .tag-green  { background: #1a472a44; color: #3fb950; border: 1px solid #2ea04344; }
+    .tag-orange { background: #9e6a0322; color: #e3b341; border: 1px solid #9e6a0344; }
+    .tag-purple { background: #6e40c922; color: #a371f7; border: 1px solid #6e40c944; }
+
+    .arrow { color: #58a6ff; font-size: 14px; }
+
+    /* ── System Info ── */
+    .sysinfo {
+      margin: 0 40px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .sysinfo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 12px;
+    }
+    .sysinfo-item label {
+      font-size: 11px;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .sysinfo-item .val {
+      font-size: 14px;
+      color: #f0f6fc;
+      margin-top: 4px;
+      font-family: 'Courier New', monospace;
+    }
+    .online { color: #3fb950; }
+
+    /* ── Footer ── */
+    footer {
+      margin: 28px 40px;
+      padding: 16px 0;
+      border-top: 1px solid #21262d;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #6e7681;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <div>
+    <span class="status-indicator">●</span>
+    Server: <strong style="color:#c9d1d9">10.0.0.10</strong>
+    &nbsp;|&nbsp; Uptime: <span id="uptime">calculating...</span>
+    &nbsp;|&nbsp; Zone: DMZ (Zone 2)
+  </div>
+  <div class="soc-badge">🛡 SOC Monitoring Active</div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo-area">
+    <h1>🏢 ABC Corporation</h1>
+    <p>Internal Employee Services Portal — Authorized Access Only</p>
+  </div>
+  <div class="header-meta">
+    <div>Server: <span>ABCWEB01</span></div>
+    <div>Version: <span>Portal v2.4.1</span></div>
+    <div id="datetime" style="color:#3fb950"></div>
+  </div>
+</header>
+
+<!-- Banner -->
+<div class="banner">
+  <div class="banner-icon">📢</div>
+  <div class="banner-text">
+    <h3>System Notice</h3>
+    <p>Scheduled maintenance window: Sunday 02:00–04:00 UTC. All services will be temporarily unavailable. Contact IT Helpdesk for urgent requests.</p>
+  </div>
+</div>
+
+<!-- Services -->
+<div class="services-section">
+  <div class="section-label">Available Services</div>
+  <div class="grid">
+
+    <a class="card" href="/vulnerabilities/sqli/" target="_top">
+      <div class="card-header">
+        <div class="card-icon icon-blue">👥</div>
+        <div>
+          <div class="card-title">HR Portal</div>
+          <div class="card-sub">Human Resources System</div>
+        </div>
+      </div>
+      <p class="card-desc">Employee directory, payroll information, leave requests, and performance reviews. Search employee records by name or department.</p>
+      <div class="card-footer">
+        <span class="tag tag-blue">SQL Database</span>
+        <span class="arrow">→</span>
+      </div>
+    </a>
+
+    <a class="card" href="/vulnerabilities/exec/" target="_top">
+      <div class="card-header">
+        <div class="card-icon icon-orange">🖥️</div>
+        <div>
+          <div class="card-title">IT Helpdesk</div>
+          <div class="card-sub">Support & Diagnostics</div>
+        </div>
+      </div>
+      <p class="card-desc">Submit support tickets, run network diagnostics, check server status, and ping internal hosts. Available 24/7 for critical issues.</p>
+      <div class="card-footer">
+        <span class="tag tag-orange">Command Tools</span>
+        <span class="arrow">→</span>
+      </div>
+    </a>
+
+    <a class="card" href="/vulnerabilities/upload/" target="_top">
+      <div class="card-header">
+        <div class="card-icon icon-green">📁</div>
+        <div>
+          <div class="card-title">File Sharing</div>
+          <div class="card-sub">Document Management</div>
+        </div>
+      </div>
+      <p class="card-desc">Upload and share documents, reports, and presentations with your team. Supports PDF, DOC, XLS and common file formats.</p>
+      <div class="card-footer">
+        <span class="tag tag-green">File Upload</span>
+        <span class="arrow">→</span>
+      </div>
+    </a>
+
+    <a class="card" href="/vulnerabilities/xss_s/" target="_top">
+      <div class="card-header">
+        <div class="card-icon icon-purple">📝</div>
+        <div>
+          <div class="card-title">Company Blog</div>
+          <div class="card-sub">Internal Announcements</div>
+        </div>
+      </div>
+      <p class="card-desc">Post company news, department updates, and team announcements. Leave comments to engage with your colleagues.</p>
+      <div class="card-footer">
+        <span class="tag tag-purple">Comment System</span>
+        <span class="arrow">→</span>
+      </div>
+    </a>
+
+    <a class="card" href="/vulnerabilities/xss_r/" target="_top">
+      <div class="card-header">
+        <div class="card-icon icon-yellow">🔍</div>
+        <div>
+          <div class="card-title">Employee Search</div>
+          <div class="card-sub">Directory Lookup</div>
+        </div>
+      </div>
+      <p class="card-desc">Search for employees by name, department, or role. View contact information and organizational hierarchy.</p>
+      <div class="card-footer">
+        <span class="tag tag-orange">Search Engine</span>
+        <span class="arrow">→</span>
+      </div>
+    </a>
+
+    <a class="card" href="/vulnerabilities/brute/" target="_top">
+      <div class="card-header">
+        <div class="card-icon icon-red">🔐</div>
+        <div>
+          <div class="card-title">Admin Panel</div>
+          <div class="card-sub">System Administration</div>
+        </div>
+      </div>
+      <p class="card-desc">Restricted access. System configuration, user management, audit logs, and server controls. Admin credentials required.</p>
+      <div class="card-footer">
+        <span class="tag tag-red">Auth Required</span>
+        <span class="arrow">→</span>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<!-- System Info -->
+<div class="sysinfo">
+  <div class="section-label" style="margin:0 0 0 0; border:none; padding:0">System Status</div>
+  <div class="sysinfo-grid">
+    <div class="sysinfo-item">
+      <label>Web Server</label>
+      <div class="val online">● Online</div>
+    </div>
+    <div class="sysinfo-item">
+      <label>Database</label>
+      <div class="val online">● Connected</div>
+    </div>
+    <div class="sysinfo-item">
+      <label>FTP Service</label>
+      <div class="val online">● Running :21</div>
+    </div>
+    <div class="sysinfo-item">
+      <label>Last Backup</label>
+      <div class="val" style="color:#e3b341">⚠ 3 days ago</div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div>© 2026 ABC Corporation — All rights reserved. Unauthorized access is prohibited.</div>
+  <div>IT Department: <span style="color:#58a6ff">it-support@abc-corp.local</span> | Ext. 1234</div>
+</footer>
+
+<script>
+  // Clock
+  function updateTime() {
+    const now = new Date();
+    document.getElementById('datetime').textContent =
+      now.toLocaleString('en-GB', { hour12: false });
+  }
+  updateTime();
+  setInterval(updateTime, 1000);
+
+  // Uptime (fake)
+  const boot = new Date(Date.now() - 1000 * 60 * 60 * 47 - 1000 * 60 * 23);
+  function updateUptime() {
+    const diff = Math.floor((Date.now() - boot) / 1000);
+    const h = Math.floor(diff / 3600);
+    const m = Math.floor((diff % 3600) / 60);
+    const s = diff % 60;
+    document.getElementById('uptime').textContent =
+      `${h}h ${m}m ${s}s`;
+  }
+  updateUptime();
+  setInterval(updateUptime, 1000);
+</script>
+
+</body>
+</html>

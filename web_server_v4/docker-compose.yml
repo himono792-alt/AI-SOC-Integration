@@ -1,31 +1,54 @@
-version: '3'
-services:
-  # === Service 1: DVWA (Web Attack target) ===
-  dvwa:
-    image: vulnerables/web-dvwa
-    ports:
-      - "80:80"        # HTTP — mục tiêu Web Attack
-    restart: unless-stopped
+version: "3.8"
 
-  # === Service 2: vsftpd (FTP Brute Force target) ===
+services:
+
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: soc_dvwa
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./landing-page/index.html:/var/www/html/index.html:ro
+    networks:
+      - soc_net
+
   ftp:
-    image: fauria/vsftpd
+    image: fauria/vsftpd:latest
+    container_name: soc_ftp
+    restart: unless-stopped
     ports:
       - "21:21"
       - "21100-21110:21100-21110"
     environment:
       FTP_USER: ftpuser
-      FTP_PASS: password123    # Password yếu cố tình để test Brute Force
+      FTP_PASS: password123
       PASV_MIN_PORT: 21100
       PASV_MAX_PORT: 21110
-    restart: unless-stopped
+      PASV_ADDRESS: 10.0.0.10
+    networks:
+      - soc_net
 
-  # === Service 3: MySQL exposed (SQL attack target) ===
   mysql:
     image: mysql:5.7
-    ports:
-      - "3306:3306"    # Cố tình expose ra ngoài
-    environment:
-      MYSQL_ROOT_PASSWORD: root123    # Password yếu cố tình
-      MYSQL_DATABASE: company_db
+    container_name: soc_mysql
     restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: company_db
+      MYSQL_USER: dbuser
+      MYSQL_PASSWORD: dbpass123
+    volumes:
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      - mysql_data:/var/lib/mysql
+    networks:
+      - soc_net
+
+networks:
+  soc_net:
+    driver: bridge
+
+volumes:
+  mysql_data:
