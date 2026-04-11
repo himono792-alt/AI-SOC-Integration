@@ -25,3 +25,10 @@ Docker Stack: UP
   - soc_mysql : port 3306 (MySQL 5.7)
 Network: web_server_v4_soc_net
 Volume:  web_server_v4_mysql_data
+
+=== DVWA Setup Complete ===
+Date: 2026-04-11 16:11:23
+  - Database: Created
+  - Security Level: LOW
+  - Landing Page: http://10.0.0.10/ (ABC Corporation)
+  - Admin: admin/password
