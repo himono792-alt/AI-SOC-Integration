@@ -70,3 +70,11 @@ Date: 2026-04-11 20:54:52
   - Security Level: LOW
   - Landing Page: http://10.0.0.10/ (ABC Corporation)
   - Admin: admin/password
+=== Deploy Status ===
+Date: 2026-04-11 20:55:05
+Docker Stack: UP
+  - soc_dvwa  : port 80  (DVWA)
+  - soc_ftp   : port 21  (vsftpd)
+  - soc_mysql : port 3306 (MySQL 5.7)
+Network: web_server_v4_soc_net
+Volume:  web_server_v4_mysql_data
