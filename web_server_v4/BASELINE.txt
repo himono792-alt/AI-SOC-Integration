@@ -46,3 +46,12 @@ Date: 2026-04-11 16:27:22
   testuser:password123  (weak - intentional)
   intern:intern2026     (weak - intentional)
 PasswordAuthentication: yes
+
+=== Testing Results from Kali ===
+Date: 2026-04-11 20:43:31
+  HTTP  :80   — ABC Corporation landing page OK
+  FTP   :21   — ftpuser login OK (vsFTPd 3.0.2)
+  SSH   :22   — testuser login OK (OpenSSH 9.6p1)
+  MySQL :3306 — company_db accessible (--skip-ssl)
+  Nmap  scan  — 4/4 ports open
+Stack Status: FULLY OPERATIONAL
