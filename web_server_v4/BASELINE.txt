@@ -32,3 +32,11 @@ Date: 2026-04-11 16:11:23
   - Security Level: LOW
   - Landing Page: http://10.0.0.10/ (ABC Corporation)
   - Admin: admin/password
+
+=== pfSense NAT Rules Updated ===
+Date: 2026-04-11 16:22:13
+  WAN:22   → 10.0.0.10:22   SSH
+  WAN:80   → 10.0.0.10:80   HTTP/DVWA
+  WAN:21   → 10.0.0.10:21   FTP vsftpd
+  WAN:21100 → 10.0.0.10:21100 FTP Passive
+  WAN:3306 → 10.0.0.10:3306 MySQL 5.7
