@@ -1,0 +1,34 @@
+version: '3.8'
+services:
+  soc_dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: soc_dvwa
+    ports:
+      - "80:80"
+    restart: always
+
+  soc_mysql:
+    image: mysql:5.7
+    container_name: soc_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: company_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    restart: always
+
+  soc_ftp:
+    image: fauria/vsftpd:latest
+    container_name: soc_ftp
+    environment:
+      FTP_USER: ftpuser
+      FTP_PASS: password123
+      PASV_ADDRESS: 10.0.0.10
+      PASV_MIN_PORT: 21100
+      PASV_MAX_PORT: 21110
+    ports:
+      - "21:21"
+      - "21100-21110:21100-21110"
+    restart: always
