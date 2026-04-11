@@ -63,3 +63,10 @@ Date: 2026-04-11 20:53:51
   WAN:21   → 10.0.0.10:21   FTP vsftpd
   WAN:21100 → 10.0.0.10:21100 FTP Passive
   WAN:3306 → 10.0.0.10:3306 MySQL 5.7
+
+=== DVWA Setup Complete ===
+Date: 2026-04-11 20:54:52
+  - Database: Created
+  - Security Level: LOW
+  - Landing Page: http://10.0.0.10/ (ABC Corporation)
+  - Admin: admin/password
